@@ -1,0 +1,60 @@
+-- โครงสร้างพื้นฐานเมนูโทนสีม่วง (LocalScript สำหรับทดสอบ UI & State)
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 1. ตัวแปรสถานะและค่าปรับแต่งหลัก
+local Config = {
+	FlySpeed = 80,
+	HoverHeight = 6, -- ระยะยืนค้างเหนือหัวศัตรู
+	AutoFarmDungeon = false,
+	AutoRollFruit = false,
+	AutoSecretGearV3 = false,
+}
+
+-- 2. สร้าง ScreenGui และเฟรมหลัก (ซ้าย: แท็บเมนู / ขวา: พื้นที่สวิตช์)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "PurpleHubGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.fromOffset(520, 320)
+mainFrame.Position = UDim2.fromScale(0.5, 0.5)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.BackgroundColor3 = Color3.fromRGB(28, 16, 46)
+mainFrame.Parent = screenGui
+
+local leftSidebar = Instance.new("Frame")
+leftSidebar.Size = UDim2.new(0.32, 0, 1, 0)
+leftSidebar.BackgroundColor3 = Color3.fromRGB(42, 22, 70)
+leftSidebar.Parent = mainFrame
+
+local rightContent = Instance.new("Frame")
+rightContent.Size = UDim2.new(0.68, 0, 1, 0)
+rightContent.Position = UDim2.fromScale(0.32, 0)
+rightContent.BackgroundColor3 = Color3.fromRGB(20, 12, 34)
+rightContent.Parent = mainFrame
+
+-- 3. ฟังก์ชันช่วยสร้างปุ่มสวิตช์เลื่อนที่อัปเดตค่า Config จริง
+local function createToggle(parent, labelText, yPos, configKey)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0.9, 0, 0, 36)
+	btn.Position = UDim2.new(0.05, 0, 0, yPos)
+	btn.Text = labelText .. " : ปิด"
+	btn.BackgroundColor3 = Color3.fromRGB(65, 35, 105)
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Parent = parent
+
+	btn.MouseButton1Click:Connect(function()
+		Config[configKey] = not Config[configKey]
+		btn.Text = labelText .. " : " .. (Config[configKey] and "เปิด" or "ปิด")
+		btn.BackgroundColor3 = Config[configKey]
+			and Color3.fromRGB(135, 55, 220)
+			or Color3.fromRGB(65, 35, 105)
+	end)
+end
+
+createToggle(rightContent, "ฟาร์ม & ดันเจี้ยน (ยืนบนหัวชกรัว)", 16, "AutoFarmDungeon")
+createToggle(rightContent, "บินไปสุ่มผลอัตโนมัติ", 62, "AutoRollFruit")
+createToggle(rightContent, "เกาะลับ / เฟือง / ฮาคิ V3", 108, "AutoSecretGearV3")
